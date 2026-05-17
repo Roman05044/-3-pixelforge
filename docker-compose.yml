@@ -1,0 +1,143 @@
+version: '3.8'
+
+services:
+  # ── Infrastructure ──────────────────────────────────
+  mongo:
+    image: mongo:7
+    container_name: pf-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - pixelforge
+
+  redis:
+    image: redis:7-alpine
+    container_name: pf-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - pixelforge
+
+  minio:
+    image: minio/minio:latest
+    container_name: pf-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    networks:
+      - pixelforge
+
+  # ── Microservices ───────────────────────────────────
+  api-gateway:
+    build: ./services/api-gateway
+    container_name: pf-api-gateway
+    ports:
+      - "${API_GATEWAY_PORT}:3000"
+    environment:
+      - PORT=3000
+      - AUTH_SERVICE_URL=http://auth-service:3001
+      - IMAGE_PROCESSING_URL=http://image-processing:3002
+      - COLLECTIONS_SERVICE_URL=http://collections-service:3003
+      - EXPORT_SERVICE_URL=http://export-service:3004
+      - JWT_SECRET=${JWT_SECRET}
+      - CORS_ORIGIN=${CORS_ORIGIN}
+      - REDIS_URL=${REDIS_URL}
+    depends_on:
+      - redis
+      - auth-service
+      - image-processing
+      - collections-service
+      - export-service
+    networks:
+      - pixelforge
+
+  auth-service:
+    build: ./services/auth-service
+    container_name: pf-auth-service
+    environment:
+      - PORT=3001
+      - MONGO_URI=${MONGO_URI}
+      - REDIS_URL=${REDIS_URL}
+      - JWT_SECRET=${JWT_SECRET}
+      - FIREBASE_PROJECT_ID=${FIREBASE_PROJECT_ID}
+    depends_on:
+      - mongo
+      - redis
+    networks:
+      - pixelforge
+
+  image-processing:
+    build: ./services/image-processing-service
+    container_name: pf-image-processing
+    environment:
+      - PORT=3002
+      - MINIO_ENDPOINT=${MINIO_ENDPOINT}
+      - MINIO_PORT=${MINIO_PORT}
+      - MINIO_ACCESS_KEY=${MINIO_ACCESS_KEY}
+      - MINIO_SECRET_KEY=${MINIO_SECRET_KEY}
+      - MINIO_BUCKET=${MINIO_BUCKET}
+    depends_on:
+      - minio
+    networks:
+      - pixelforge
+
+  collections-service:
+    build: ./services/collections-service
+    container_name: pf-collections-service
+    environment:
+      - PORT=3003
+      - MONGO_URI=${MONGO_URI}
+      - MINIO_ENDPOINT=${MINIO_ENDPOINT}
+      - MINIO_PORT=${MINIO_PORT}
+      - MINIO_ACCESS_KEY=${MINIO_ACCESS_KEY}
+      - MINIO_SECRET_KEY=${MINIO_SECRET_KEY}
+      - MINIO_BUCKET=${MINIO_BUCKET}
+    depends_on:
+      - mongo
+      - minio
+    networks:
+      - pixelforge
+
+  export-service:
+    build: ./services/export-service
+    container_name: pf-export-service
+    environment:
+      - PORT=3004
+      - MINIO_ENDPOINT=${MINIO_ENDPOINT}
+      - MINIO_PORT=${MINIO_PORT}
+      - MINIO_ACCESS_KEY=${MINIO_ACCESS_KEY}
+      - MINIO_SECRET_KEY=${MINIO_SECRET_KEY}
+      - MINIO_BUCKET=${MINIO_BUCKET}
+    depends_on:
+      - minio
+    networks:
+      - pixelforge
+
+  # ── Frontend ────────────────────────────────────────
+  frontend:
+    build: ./frontend
+    container_name: pf-frontend
+    ports:
+      - "${FRONTEND_PORT}:5173"
+    environment:
+      - VITE_API_URL=http://localhost:${API_GATEWAY_PORT}
+    depends_on:
+      - api-gateway
+    networks:
+      - pixelforge
+
+volumes:
+  mongo_data:
+  minio_data:
+
+networks:
+  pixelforge:
+    driver: bridge

@@ -1,0 +1,15 @@
+/* ── App Layout ───────────────────────────────── */
+.app {
+  height: 100vh;
+  width: 100vw;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg-primary);
+}
+
+.app-workspace {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}

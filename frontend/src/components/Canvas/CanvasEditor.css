@@ -1,0 +1,39 @@
+/* ── Canvas Workspace ─────────────────────────── */
+.canvas-workspace {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background:
+    repeating-conic-gradient(
+      rgba(255, 255, 255, 0.03) 0% 25%,
+      transparent 0% 50%
+    ) 0 0 / 20px 20px;
+  background-color: var(--bg-primary);
+}
+
+.canvas-container {
+  position: relative;
+  transition: transform 0.1s ease-out;
+  box-shadow: var(--shadow-lg);
+  border-radius: 2px;
+  margin: auto;
+}
+
+.canvas-container canvas {
+  display: block;
+}
+
+/* Canvas selection styling */
+.canvas-container .upper-canvas {
+  cursor: inherit !important;
+}
+
+/* Checkerboard pattern for transparency */
+.canvas-checkerboard {
+  display: none; /* used via CSS background on workspace */
+}

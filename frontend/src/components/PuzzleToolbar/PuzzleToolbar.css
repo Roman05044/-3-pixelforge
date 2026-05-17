@@ -1,0 +1,181 @@
+/* ── Puzzle Toolbar ───────────────────────────── */
+.puzzle-toolbar-container {
+  width: auto;
+  min-width: 340px;
+  max-width: 380px;
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  position: relative;
+  overflow-y: auto;
+  overflow-x: hidden;
+  animation: slideInLeft var(--transition-normal);
+}
+
+.puzzle-toolbar-area {
+  position: relative;
+  min-height: 400px;
+  padding: var(--space-sm);
+}
+
+/* ── Puzzle Piece ─────────────────────────────── */
+.puzzle-piece {
+  cursor: pointer;
+  transition: transform var(--transition-fast), filter var(--transition-fast);
+  position: relative;
+}
+
+.puzzle-piece:hover {
+  transform: scale(1.08);
+  filter: brightness(1.3);
+  z-index: 10;
+}
+
+.puzzle-piece.active {
+  z-index: 20;
+  filter: brightness(1.4) drop-shadow(0 0 10px var(--puzzle-color));
+}
+
+.puzzle-piece.active .puzzle-path {
+  filter: drop-shadow(0 0 8px var(--puzzle-color));
+}
+
+.puzzle-piece.snap-target {
+  animation: puzzleSnap 0.3s ease-out;
+  filter: brightness(1.5) drop-shadow(0 0 14px var(--puzzle-color));
+}
+
+.puzzle-svg {
+  display: block;
+  overflow: visible;
+}
+
+.puzzle-path {
+  transition: fill var(--transition-fast), stroke-width var(--transition-fast);
+}
+
+.puzzle-icon-text {
+  font-family: var(--font-sans);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ── Puzzle Group ─────────────────────────────── */
+.puzzle-group {
+  display: flex;
+  flex-direction: column;
+  transition: transform var(--transition-normal);
+}
+
+.puzzle-group .puzzle-piece {
+  margin-top: -1px;
+}
+
+.puzzle-group .puzzle-piece:first-child {
+  margin-top: 0;
+}
+
+/* ── Free Puzzle ──────────────────────────────── */
+.puzzle-free {
+  transition: transform var(--transition-spring);
+}
+
+/* ── Drag Ghost ──────────────────────────────── */
+.puzzle-drag-ghost {
+  position: fixed;
+  pointer-events: none;
+  z-index: 10000;
+  opacity: 0.85;
+  transform: rotate(2deg);
+  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.5));
+}
+
+/* ── Tooltip for pieces ──────────────────────── */
+.puzzle-piece[data-tooltip]::after {
+  left: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 11px;
+  white-space: nowrap;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-medium);
+  pointer-events: none;
+  z-index: 9999;
+  box-shadow: var(--shadow-md);
+}
+
+/* ── Color Section ────────────────────────────── */
+.puzzle-color-section {
+  padding: var(--space-md);
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  justify-content: center;
+  margin-top: auto;
+}
+
+.color-swatches {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  position: relative;
+}
+
+.color-swatch {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--border-strong);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: transform var(--transition-fast);
+}
+
+.color-swatch:hover {
+  transform: scale(1.1);
+}
+
+.color-swatch.foreground {
+  z-index: 2;
+}
+
+.color-swatch.background {
+  margin-left: -10px;
+  margin-top: 10px;
+  z-index: 1;
+}
+
+.color-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  border: none;
+  padding: 0;
+}
+
+.swap-colors-btn {
+  font-size: 16px;
+  color: var(--text-tertiary);
+  transition: color var(--transition-fast);
+  margin-left: 8px;
+}
+
+.swap-colors-btn:hover {
+  color: var(--text-primary);
+}
+
+/* ── Snap animation ──────────────────────────── */
+@keyframes puzzleSnap {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.08); }
+  60% { transform: scale(0.96); }
+  100% { transform: scale(1); }
+}

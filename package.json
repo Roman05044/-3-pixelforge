@@ -1,0 +1,11 @@
+{
+  "name": "pixelforge-root",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "install:all": "npm install && npm --prefix frontend install"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}
