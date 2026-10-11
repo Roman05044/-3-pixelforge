@@ -18,19 +18,17 @@ export default function ActionsWidget() {
     if (objects.length < 2) return;
 
     try {
-      // Discard active selection first to avoid state conflicts during child removal
       fabricCanvas.discardActiveObject();
-      
-      // Explicitly remove children from the canvas so they can be adopted by the Group container
       objects.forEach((obj: any) => fabricCanvas.remove(obj));
       
       const group = new fabric.Group(objects);
+      (group as any).id = `layer_${Date.now()}_${Math.random()}`;
       fabricCanvas.add(group);
       fabricCanvas.setActiveObject(group);
       fabricCanvas.renderAll();
+      useCanvasStore.getState().pushHistory('Згруповано');
     } catch (err) {
       console.warn('Grouping failed:', err);
-      // Fallback: логічне групування в шарах
       const ids = layers.filter(l => l.id === activeLayerId).map(l => l.id);
       if (ids.length > 1) groupLayers(ids, 'Група');
     }
@@ -46,36 +44,32 @@ export default function ActionsWidget() {
       fabricCanvas.remove(group);
       const items = group.removeAll();
       
-      // Add objects back to the canvas root
-      items.forEach((obj: any) => fabricCanvas.add(obj));
+      items.forEach((obj: any) => {
+        if (!obj.id) obj.id = `layer_${Date.now()}_${Math.random()}`;
+        fabricCanvas.add(obj);
+      });
       
       const activeSelection = new fabric.ActiveSelection(items, { canvas: fabricCanvas });
       fabricCanvas.setActiveObject(activeSelection);
       fabricCanvas.renderAll();
+      useCanvasStore.getState().pushHistory('Розгруповано');
     } catch (err) {
       console.warn('Ungrouping failed:', err);
     }
   };
 
-  const handleDuplicate = async () => {
-    if (!fabricCanvas) return;
-    const active = fabricCanvas.getActiveObject();
-    if (!active) return;
-    try {
-      const cloned = await active.clone();
-      cloned.set({ left: (cloned.left || 0) + 20, top: (cloned.top || 0) + 20 });
-      fabricCanvas.add(cloned);
-      fabricCanvas.setActiveObject(cloned);
-      fabricCanvas.renderAll();
-    } catch { /* ignore */ }
+  const handleDuplicate = () => {
+    window.dispatchEvent(new CustomEvent('pixelforge:canvas-action', { detail: { action: 'duplicate' } }));
   };
 
   const handleDelete = () => {
     if (!fabricCanvas) return;
     const objs = fabricCanvas.getActiveObjects();
+    if (objs.length === 0) return;
     objs.forEach((obj: any) => fabricCanvas.remove(obj));
     fabricCanvas.discardActiveObject();
     fabricCanvas.renderAll();
+    useCanvasStore.getState().pushHistory('Видалено');
   };
 
   const handleBringForward = () => {

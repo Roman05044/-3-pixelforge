@@ -221,14 +221,21 @@ export default function Header() {
       { label: '🖼 Експорт WebP', action: () => handleExport('webp') },
     ],
     'Редагування': [
-      { label: '↩ Скасувати', action: () => useCanvasStore.getState().undo(), shortcut: 'Ctrl+Z' },
-      { label: '↪ Повторити', action: () => useCanvasStore.getState().redo(), shortcut: 'Ctrl+Y' },
+      { label: '↩ Скасувати', action: () => { useCanvasStore.getState().undo(); setActiveMenu(null); }, shortcut: 'Ctrl+Z' },
+      { label: '↪ Повторити', action: () => { useCanvasStore.getState().redo(); setActiveMenu(null); }, shortcut: 'Ctrl+Y' },
+      { divider: true },
+      { label: '📄 Копіювати', action: () => { window.dispatchEvent(new CustomEvent('pixelforge:canvas-action', { detail: { action: 'copy' } })); setActiveMenu(null); }, shortcut: 'Ctrl+C' },
+      { label: '📋 Вставити', action: () => { window.dispatchEvent(new CustomEvent('pixelforge:canvas-action', { detail: { action: 'paste' } })); setActiveMenu(null); }, shortcut: 'Ctrl+V' },
+      { label: '✂ Вирізати', action: () => { window.dispatchEvent(new CustomEvent('pixelforge:canvas-action', { detail: { action: 'cut' } })); setActiveMenu(null); }, shortcut: 'Ctrl+X' },
+      { label: '📑 Дублювати', action: () => { window.dispatchEvent(new CustomEvent('pixelforge:canvas-action', { detail: { action: 'duplicate' } })); setActiveMenu(null); }, shortcut: 'Ctrl+D' },
+      { label: '⬚ Виділити все', action: () => { window.dispatchEvent(new CustomEvent('pixelforge:canvas-action', { detail: { action: 'selectAll' } })); setActiveMenu(null); }, shortcut: 'Ctrl+A' },
       { divider: true },
       { label: '🗑 Видалити', action: () => {
         if (!fabricCanvas) return;
         fabricCanvas.getActiveObjects().forEach((o: any) => fabricCanvas.remove(o));
         fabricCanvas.discardActiveObject();
         fabricCanvas.renderAll();
+        setActiveMenu(null);
       }, shortcut: 'Del' },
     ],
     'Вигляд': [

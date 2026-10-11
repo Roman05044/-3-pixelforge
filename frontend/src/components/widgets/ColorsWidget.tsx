@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useToolStore } from '../../stores/toolStore';
 
 /** Віджет кольорів — синхронізований, з історією та вподобаннями */
@@ -7,6 +7,19 @@ export default function ColorsWidget() {
   const [history, setHistory] = useState<string[]>([]);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [hoveredColor, setHoveredColor] = useState<string | null>(null);
+
+  useEffect(() => {
+    const unsub = useToolStore.subscribe((state, prevState) => {
+      if (state.foregroundColor && state.foregroundColor !== prevState.foregroundColor) {
+        setHistory(prev => {
+          if (prev[0] === state.foregroundColor) return prev;
+          const filtered = prev.filter(c => c !== state.foregroundColor);
+          return [state.foregroundColor, ...filtered].slice(0, 10);
+        });
+      }
+    });
+    return unsub;
+  }, []);
 
   const addToHistory = (color: string) => {
     setHistory(prev => {

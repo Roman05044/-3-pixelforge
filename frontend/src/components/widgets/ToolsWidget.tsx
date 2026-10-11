@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useToolStore } from '../../stores/toolStore';
+import { triggerNativeEyeDropper } from '../../utils/colorUtils';
 import { TOOL_DEFINITIONS, SHAPE_TYPES, CATEGORY_COLORS } from '../../types/tools';
 import type { ToolId, ShapeType } from '../../types/tools';
 
@@ -11,10 +12,20 @@ export default function ToolsWidget() {
   const shapeBtnRef = useRef<HTMLButtonElement>(null);
   const [shapeMenuPos, setShapeMenuPos] = useState({ top: 0, left: 0 });
 
-  const handleToolClick = (toolId: ToolId) => {
+  const handleToolClick = async (toolId: ToolId) => {
     if (toolId === 'shape') {
       setShowShapeMenu(!showShapeMenu);
       setTool('shape');
+    } else if (toolId === 'eyedropper') {
+      setShowShapeMenu(false);
+      if (typeof window !== 'undefined' && 'EyeDropper' in window) {
+        const picked = await triggerNativeEyeDropper();
+        if (picked) {
+          useToolStore.getState().setForegroundColor(picked);
+          return;
+        }
+      }
+      setTool('eyedropper');
     } else {
       setShowShapeMenu(false);
       setTool(toolId);

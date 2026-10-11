@@ -22,6 +22,8 @@ export default function LayerPanel() {
   const {
     layers,
     activeLayerId,
+    selectedObjectIds,
+    setSelectedObjects,
     addLayer,
     removeLayer,
     setActiveLayer,
@@ -36,7 +38,6 @@ export default function LayerPanel() {
   } = useCanvasStore();
 
   const [editingName, setEditingName] = useState<string | null>(null);
-  const [selectedLayers, setSelectedLayers] = useState<string[]>([]);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
 
   const handleAddLayer = () => {
@@ -50,21 +51,40 @@ export default function LayerPanel() {
   };
 
   const handleGroup = () => {
-    const ids = selectedLayers.length > 1 ? selectedLayers : layers.filter(l => l.id === activeLayerId).map(l => l.id);
+    const ids = selectedObjectIds.length > 1 ? selectedObjectIds : layers.filter(l => l.id === activeLayerId).map(l => l.id);
     if (ids.length > 1) {
       groupLayers(ids, 'Group');
-      setSelectedLayers([]);
+      setSelectedObjects([]);
     }
   };
 
   const handleLayerClick = (id: string, e: React.MouseEvent) => {
     if (e.shiftKey) {
-      setSelectedLayers(prev =>
-        prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
-      );
+      if (selectedObjectIds.length > 0) {
+        const lastSelected = selectedObjectIds[selectedObjectIds.length - 1];
+        const lastIdx = layers.findIndex(l => l.id === lastSelected);
+        const curIdx = layers.findIndex(l => l.id === id);
+        if (lastIdx !== -1 && curIdx !== -1) {
+          const start = Math.min(lastIdx, curIdx);
+          const end = Math.max(lastIdx, curIdx);
+          const rangeIds = layers.slice(start, end + 1).map(l => l.id);
+          const merged = Array.from(new Set([...selectedObjectIds, ...rangeIds]));
+          setSelectedObjects(merged);
+          return;
+        }
+      }
+      const newSelected = selectedObjectIds.includes(id)
+        ? selectedObjectIds.filter(x => x !== id)
+        : [...selectedObjectIds, id];
+      setSelectedObjects(newSelected);
+    } else if (e.ctrlKey || e.metaKey) {
+      const newSelected = selectedObjectIds.includes(id)
+        ? selectedObjectIds.filter(x => x !== id)
+        : [...selectedObjectIds, id];
+      setSelectedObjects(newSelected);
     } else {
       setActiveLayer(id);
-      setSelectedLayers([id]);
+      setSelectedObjects([id]);
     }
   };
 
@@ -86,7 +106,7 @@ export default function LayerPanel() {
 
   const renderLayer = (layer: LayerData, index: number) => {
     const isActive = layer.id === activeLayerId;
-    const isSelected = selectedLayers.includes(layer.id);
+    const isSelected = selectedObjectIds.includes(layer.id) || layer.id === activeLayerId;
 
     return (
       <div

@@ -45,3 +45,73 @@ export function hexToHsl(hex: string): { h: number; s: number; l: number } | nul
     l: Math.round(l * 100),
   };
 }
+
+/** Запуск нативної піпетки Chromium EyeDropper (як у палітрі) */
+export async function triggerNativeEyeDropper(): Promise<string | null> {
+  if (typeof window !== 'undefined' && 'EyeDropper' in window) {
+    try {
+      const eyeDropper = new (window as any).EyeDropper();
+      const result = await eyeDropper.open();
+      if (result && result.sRGBHex) {
+        return result.sRGBHex;
+      }
+    } catch {
+      // Скасовано користувачем (Escape)
+      return null;
+    }
+  }
+  return null;
+}
+
+/** Вибірка сітки пікселів навколо точки на полотні для лупи */
+export function samplePixelGrid(
+  canvas: any,
+  canvasX: number,
+  canvasY: number,
+  gridRadius = 4
+): { centerColor: string; grid: string[][] } {
+  const size = gridRadius * 2 + 1;
+  const defaultGrid = Array.from({ length: size }, () => Array(size).fill('#ffffff'));
+
+  if (!canvas) return { centerColor: '#ffffff', grid: defaultGrid };
+
+  try {
+    const ctx = canvas.getContext();
+    if (!ctx) return { centerColor: '#ffffff', grid: defaultGrid };
+
+    const dpr = canvas.getRetinaScaling ? canvas.getRetinaScaling() : (window.devicePixelRatio || 1);
+    const startX = Math.round((canvasX - gridRadius) * dpr);
+    const startY = Math.round((canvasY - gridRadius) * dpr);
+    const rawSize = Math.max(1, Math.round(size * dpr));
+
+    const clampedX = Math.max(0, Math.min(ctx.canvas.width - rawSize, startX));
+    const clampedY = Math.max(0, Math.min(ctx.canvas.height - rawSize, startY));
+
+    const imgData = ctx.getImageData(clampedX, clampedY, rawSize, rawSize);
+    const grid: string[][] = [];
+    let centerColor = '#ffffff';
+
+    for (let dy = 0; dy < size; dy++) {
+      const row: string[] = [];
+      for (let dx = 0; dx < size; dx++) {
+        const sampleX = Math.min(rawSize - 1, Math.max(0, Math.round(dx * dpr)));
+        const sampleY = Math.min(rawSize - 1, Math.max(0, Math.round(dy * dpr)));
+        const idx = (sampleY * rawSize + sampleX) * 4;
+        const r = imgData.data[idx] ?? 255;
+        const g = imgData.data[idx + 1] ?? 255;
+        const b = imgData.data[idx + 2] ?? 255;
+        const hex = rgbToHex(r, g, b);
+        row.push(hex);
+        if (dx === gridRadius && dy === gridRadius) {
+          centerColor = hex;
+        }
+      }
+      grid.push(row);
+    }
+
+    return { centerColor, grid };
+  } catch {
+    return { centerColor: '#ffffff', grid: defaultGrid };
+  }
+}
+

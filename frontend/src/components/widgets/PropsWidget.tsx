@@ -37,13 +37,63 @@ export default function PropsWidget() {
   };
 
   const objType = selected?.type;
-  const supportsCornerRadius = objType === 'rect';
-  const supportsFill = objType && !['line', 'path'].includes(objType);
+  const isMulti = objType === 'activeselection' || objType === 'activeSelection';
+  const selectedCount = isMulti && selected.getObjects ? selected.getObjects().length : 1;
+  const supportsCornerRadius = !isMulti && objType === 'rect';
+  const supportsFill = isMulti || (objType && !['line', 'path'].includes(objType));
 
   return (
     <div className="props-widget">
-      {/* Властивості виділеного об'єкта */}
-      {selected && (
+      {/* Множинне виділення об'єктів */}
+      {selected && isMulti && (
+        <>
+          <div className="widget-section-title">Виділено об'єктів ({selectedCount})</div>
+          <div className="widget-row">
+            <label>Прозорість</label>
+            <input type="range" min={0} max={1} step={0.01} value={localOpacity}
+              onChange={(e) => {
+                const v = parseFloat(e.target.value);
+                setLocalOpacity(v);
+                selected.set('opacity', v);
+                if (selected.getObjects) {
+                  selected.getObjects().forEach((o: any) => o.set('opacity', v));
+                }
+                fabricCanvas?.renderAll();
+              }}
+              style={{ flex: 1 }} />
+            <span style={{ fontSize: '10px', color: 'var(--text-secondary)', minWidth: '28px', textAlign: 'right' }}>
+              {Math.round(localOpacity * 100)}%
+            </span>
+          </div>
+          <div className="widget-row">
+            <label>Заливка</label>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <div className="mini-color-box" style={{ background: foregroundColor }}>
+                <input type="color" value={foregroundColor} onChange={(e) => {
+                  const val = e.target.value;
+                  setForegroundColor(val);
+                  if (selected.getObjects) {
+                    selected.getObjects().forEach((o: any) => {
+                      if (!['line', 'path'].includes(o.type)) o.set('fill', val);
+                    });
+                  }
+                  fabricCanvas?.renderAll();
+                }} className="color-hidden-input" />
+              </div>
+              <span style={{ fontSize: '10px', color: 'var(--text-tertiary)' }}>{foregroundColor}</span>
+            </div>
+          </div>
+          <div className="widget-row">
+            <label>Позиція</label>
+            <span style={{ fontSize: '10px', color: 'var(--text-tertiary)' }}>
+              X:{Math.round(selected.left || 0)} Y:{Math.round(selected.top || 0)}
+            </span>
+          </div>
+        </>
+      )}
+
+      {/* Властивості поодинокого виділеного об'єкта */}
+      {selected && !isMulti && (
         <>
           <div className="widget-section-title">Об'єкт ({objType})</div>
           {supportsFill && (
@@ -100,7 +150,7 @@ export default function PropsWidget() {
           <div className="widget-row">
             <label>Розмір</label>
             <span style={{ fontSize: '10px', color: 'var(--text-tertiary)' }}>
-              {Math.round(selected.width * (selected.scaleX || 1))}×{Math.round(selected.height * (selected.scaleY || 1))}
+              {Math.round((selected.width || 0) * (selected.scaleX || 1))}×{Math.round((selected.height || 0) * (selected.scaleY || 1))}
             </span>
           </div>
         </>

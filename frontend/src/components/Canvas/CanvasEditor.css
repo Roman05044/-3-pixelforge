@@ -30,10 +30,95 @@
 
 /* Canvas selection styling */
 .canvas-container .upper-canvas {
-  cursor: inherit !important;
+  /* Let Fabric dynamic cursors manage hover/move/resize */
 }
 
 /* Checkerboard pattern for transparency */
 .canvas-checkerboard {
   display: none; /* used via CSS background on workspace */
 }
+
+/* ── Magnifier Loupe HUD for Eyedropper ─────────── */
+.canvas-loupe-hud {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -120%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  z-index: 10000;
+  animation: fadeIn 0.15s ease-out;
+}
+
+.loupe-circle {
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), inset 0 0 10px rgba(0, 0, 0, 0.5);
+  background: #11111d;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.loupe-grid {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  grid-template-rows: repeat(9, 1fr);
+  width: 100%;
+  height: 100%;
+}
+
+.loupe-pixel {
+  box-sizing: border-box;
+  border: 0.5px solid rgba(255, 255, 255, 0.08);
+}
+
+.loupe-crosshair {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.loupe-target-box {
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.8), inset 0 0 2px rgba(0, 0, 0, 0.8);
+  border-radius: 2px;
+}
+
+.loupe-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(18, 18, 30, 0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  padding: 3px 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.loupe-preview-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.loupe-hex-text {
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  font-weight: 600;
+  color: #ffffff;
+  letter-spacing: 0.5px;
+}
+
